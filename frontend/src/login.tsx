@@ -14,7 +14,7 @@ export function Login() {
     // };
 
     const handleSubmit = async () => {
-        if (!login(user, pass)) {
+        if (!(await login(user, pass))) {
             setWarn("incorrect login");
             return;
         }
