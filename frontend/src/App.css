@@ -1,0 +1,46 @@
+.flex-row {
+    display: flex;
+    flex-direction: row;
+}
+
+.flex-center {
+    justify-content: center;
+    align-items: center;
+}
+
+.flex-gap-0 {
+    gap: 8px;
+}
+
+.bttn-primary {
+    padding: 12px 20px;
+    /* width: 200px; */
+    /* height: 16px; */
+    box-sizing: border-box;
+    line-height: 1em;
+    border-radius: 100vh; /* arbitrary big val */
+    color: white;
+    background-color: #007ce0;
+
+    border: 1px solid #007ce0;
+}
+
+.bttn-secondary {
+    padding: 12px 20px;
+    /* height: 15px; */
+    box-sizing: border-box;
+    line-height: 1em;
+    border-radius: 100vh;
+    color: #007ce0;
+    background-color: white;
+
+    border: 1px solid #007ce0;
+    /* width: 200px; */
+
+}
+
+.bttn-secondary:hover {
+    border-color: #007ce0;
+    background-color: #007ce0;
+    color: white;
+}
