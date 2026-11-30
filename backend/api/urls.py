@@ -12,6 +12,7 @@ urlpatterns = [
     path("login/", views.login_view, name="api-login"),
     path("logout/", views.logout_view, name="api-logout"),
     path("me/", views.me_view, name="api-me"),
+    path("password/", views.change_password_view, name="api-password"),
     path("claims/", views.my_claims_view, name="api-claims"),
     path("", include(router.urls)),
 ]

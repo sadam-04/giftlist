@@ -141,6 +141,7 @@ REST_FRAMEWORK = {
 # Required so Django accepts POST/PUT/DELETE requests proxied from Vite
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
+    "http://10.1.2.94:5173",
 ]
 
 AUTH_USER_MODEL = "api.GiftUser"

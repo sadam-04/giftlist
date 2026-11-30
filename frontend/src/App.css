@@ -17,6 +17,10 @@
     gap: 8px;
 }
 
+.flex-space-between {
+    justify-content: space-between;
+}
+
 .bttn-primary {
     padding: 12px 20px;
     /* width: 200px; */
@@ -56,9 +60,21 @@
     background-color: #007ce0;
     color: white;
 }
+
+.bttn-tertiary:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* homepage */
 .page {
     max-width: 700px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.page-thin {
+    max-width: 400px;
     margin: 0 auto;
     padding: 16px;
 }
@@ -83,19 +99,33 @@
     gap: 12px;
     padding: 8px 0;
     border-top: 1px solid #eee;
+    height: 45px;
 }
 
 /* shown on hover or keyboard focus; opacity (not display) keeps it focusable and stops the row shifting */
 .delete-item {
-    width: 50px;
-    background-color: #ffcccc;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    color: #ff1111;
+    background-color: white;
     border: none;
+    /* border-radius: 20px; */
     cursor: pointer;
     opacity: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.delete-svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
 }
 
 .item:hover .delete-item,
-.item:focus-within .delete-item {
+.item:has(:focus-visible) .delete-item {
     opacity: 1;
 }
 
@@ -151,10 +181,21 @@
 
 input[type="text"],
 input[type="url"],
+input[type="password"],
 input[type="number"] {
     border: 1px solid #505050;
     border-radius: 1.5em;
     padding: 8px 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.width-40 {
+    width: 40%;
+}
+
+.width-100 {
+    width: 100%;
 }
 
 textarea {
@@ -167,4 +208,14 @@ textarea {
     max-width: 100%;
     min-width: 100%;
     box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    input[type="number"],
+    textarea {
+        font-size: 16px;
+    }
 }

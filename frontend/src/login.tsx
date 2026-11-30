@@ -7,7 +7,7 @@ export function Login() {
 
     const [user, setUser] = useState('');
     const [pass, setPass] = useState('');    
-    const [warn, setWarn] = useState('');
+    const [error, setError] = useState('');
 
     // const warnMsg = (msg: string) => {
     //     setWarning
@@ -15,19 +15,23 @@ export function Login() {
 
     const handleSubmit = async () => {
         if (!(await login(user, pass))) {
-            setWarn("incorrect login");
+            setError("Login failed");
             return;
         }
 
         navigate("/");
     };
 
-    return (<>
-        <input id="username" value={user} onChange={(e: React.ChangeEvent<HTMLInputElement>)=>{setUser(e.target.value)}} type="text" placeholder="Enter your username" />
-        <input id="password" value={pass} onChange={(e: React.ChangeEvent<HTMLInputElement>)=>{setPass(e.target.value)}} type="password" placeholder="Enter your password" />
+    return (<div className="page-thin flex-col flex-center flex-gap-0">
 
-        <div id="warning">{warn}</div>
+        <h1>Sign in to Wishlists</h1>
 
-        <div id="submitBttn" onClick={handleSubmit}>Log in</div>
-    </>)
+        <input form="my-form" id="username" value={user} onChange={(e: React.ChangeEvent<HTMLInputElement>)=>{setUser(e.target.value)}} type="text" placeholder="Enter your username" />
+        <input form="my-form" id="password" value={pass} onChange={(e: React.ChangeEvent<HTMLInputElement>)=>{setPass(e.target.value)}} type="password" placeholder="Enter your password" />
+
+        <div className="error" id="error">{error}</div>
+
+        <button form="my-form" type="submit" className="bttn-primary" id="submitBttn" onClick={handleSubmit}>Go</button>
+        <form id="my-form" onSubmit={(e)=>{e.preventDefault();}}></form>
+    </div>)
 }

@@ -6,6 +6,7 @@ import { apiFetch } from './api.ts';
 
 import { Login } from './login'
 import { GiftList } from './giftlist'
+import { ResetPassword } from "./ResetPasswordForm.tsx";
 // import { apiFetch, getCsrf, login, me, logout } from './api.ts';
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
     <Routes>
       <Route path="/" element={<GiftList />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/password" element={<ResetPassword />} />
       <Route path="*" element={<Login />} />
     </Routes>
   );

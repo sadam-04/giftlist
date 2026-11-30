@@ -1,4 +1,6 @@
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import mixins, status, viewsets
@@ -41,6 +43,31 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return Response({"detail": "Logged out"})
+
+
+@api_view(["POST"])
+def change_password_view(request):
+    current = request.data.get("current_password") or ""
+    new = request.data.get("new_password") or ""
+    user = request.user
+
+    if not user.check_password(current):
+        return Response(
+            {"detail": "Current password is incorrect."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        # runs AUTH_PASSWORD_VALIDATORS (length, common passwords, etc.)
+        validate_password(new, user=user)
+    except ValidationError as e:
+        return Response({"detail": " ".join(e.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
+    user.set_password(new)
+    user.save(update_fields=["password"])
+    # changing the password invalidates sessions; keep this one logged in
+    update_session_auth_hash(request, user)
+    return Response({"detail": "Password changed"})
 
 
 @api_view(["GET"])

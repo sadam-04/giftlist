@@ -79,3 +79,20 @@ class GiftListApiTests(APITestCase):
         self.client.patch(f"/api/items/{self.item.id}/", {"claimed_by": self.bob.id})
         self.item.refresh_from_db()
         self.assertIsNone(self.item.claimed_by)
+
+    def test_change_password(self):
+        # real session login, so we can check the session survives the change
+        self.client.login(username="alice", password="pw")
+
+        r = self.client.post("/api/password/", {"current_password": "wrong", "new_password": "Tr1cky-horse-42"})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("incorrect", r.data["detail"])
+
+        r = self.client.post("/api/password/", {"current_password": "pw", "new_password": "123"})
+        self.assertEqual(r.status_code, 400)  # rejected by password validators
+
+        r = self.client.post("/api/password/", {"current_password": "pw", "new_password": "Tr1cky-horse-42"})
+        self.assertEqual(r.status_code, 200, r.data)
+        self.alice.refresh_from_db()
+        self.assertTrue(self.alice.check_password("Tr1cky-horse-42"))
+        self.assertEqual(self.client.get("/api/me/").status_code, 200)  # still logged in
