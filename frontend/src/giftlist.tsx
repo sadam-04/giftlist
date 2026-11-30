@@ -84,7 +84,7 @@ export function GiftList() {
 
             <h2>My wishlist</h2>
             <AddItemForm onAdd={addItem} />
-            {myList && <WishListView list={myList} />}
+            {myList && <WishListView list={myList} canEdit/>}
 
             <h2>Everyone else</h2>
             {otherLists.length === 0 && <p className="muted">No one else is here yet.</p>}
@@ -101,6 +101,8 @@ function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
     const [price, setPrice] = useState("");
     const [description, setDescription] = useState("");
     const [error, setError] = useState("");
+
+    const [isAddingItem, setIsAddingItem] = useState(false);
 
     const addItemHandler = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -133,14 +135,17 @@ function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
 
     return (
         <form className="flex-col add-item" onSubmit={addItemHandler}>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Item name" />
-            <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Link (optional)" />
-            <input type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price (optional)" />
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />
-
+            <input id="name" type="text" value={name} onBlur={(e)=>{e.stopPropagation();}} onFocus={()=>setIsAddingItem(true)} onChange={(e) => setName(e.target.value)} placeholder="Add an item" />
+            {isAddingItem && <input id="url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Link (optional)" />}
+            {isAddingItem && <input id="price" type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price (optional)" />}
+            {isAddingItem && <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />}
+ 
             {error && <div className="error">{error}</div>}
 
-            <button type="submit" className="bttn-primary" style={{width: "fit-content"}}>Add item</button>
+            <div className="flex-row" style={{justifyContent: "space-between"}}>
+                {isAddingItem && <button type="submit" className="bttn-primary flex-center" style={{width: "fit-content"}}>Add item</button>}
+                {isAddingItem && <div className="bttn-secondary flex-center" style={{width: "fit-content"}} onClick={()=>{setIsAddingItem(false)}}>Hide</div>}
+            </div>
         </form>
     );
 }
@@ -150,9 +155,10 @@ type WishListViewProps = {
     // only passed for other users' lists, which show claim controls
     meId?: number | null;
     onToggleClaim?: (item: Item) => void;
+    canEdit?: boolean;
 };
 
-function WishListView({ list, meId, onToggleClaim }: WishListViewProps) {
+function WishListView({ list, meId, onToggleClaim, canEdit=false }: WishListViewProps) {
     const isOwn = onToggleClaim === undefined;
 
     return (

@@ -28,6 +28,12 @@
     background-color: #007ce0;
 
     border: 1px solid #007ce0;
+
+    font-size: 1em;
+}
+
+.bttn-primary:hover {
+    background-color: #0076D7;
 }
 
 .bttn-secondary {
@@ -42,6 +48,7 @@
     border: 1px solid #007ce0;
     /* width: 200px; */
 
+    font-size: 1em;
 }
 
 .bttn-secondary:hover {
@@ -89,4 +96,24 @@
 .add-item {
     gap: 6px;
     margin-bottom: 12px;
+}
+
+input[type="text"],
+input[type="url"],
+input[type="number"] {
+    border: 1px solid #505050;
+    border-radius: 1.5em;
+    padding: 8px 14px;
+}
+
+textarea {
+    border: 1px solid #505050;
+    border-radius: 1.5em;
+    padding: 8px 14px;
+    height: 4em;
+    min-height: 8em;
+    max-height: 32em;
+    max-width: 100%;
+    min-width: 100%;
+    box-sizing: border-box;
 }
