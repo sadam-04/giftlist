@@ -28,6 +28,9 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
     throw new Error(error.detail || `Request failed: ${response.status}`);
   }
 
+  // 204 No Content (e.g. after DELETE) has no body to parse
+  if (response.status === 204) return null;
+
   return response.json();
 }
 

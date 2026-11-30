@@ -85,6 +85,27 @@
     border-top: 1px solid #eee;
 }
 
+/* shown on hover or keyboard focus; opacity (not display) keeps it focusable and stops the row shifting */
+.delete-item {
+    width: 50px;
+    background-color: #ffcccc;
+    border: none;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.item:hover .delete-item,
+.item:focus-within .delete-item {
+    opacity: 1;
+}
+
+/* touch screens have no hover, so always show it there */
+@media (hover: none) {
+    .delete-item {
+        opacity: 1;
+    }
+}
+
 .muted {
     color: #777;
     font-size: 0.9em;
@@ -94,8 +115,38 @@
     color: #c00;
 }
 .add-item {
-    gap: 6px;
+    /* spacing lives inside .collapsible-inner so it collapses with the fields */
     margin-bottom: 12px;
+}
+
+.add-item > .error {
+    margin-top: 6px;
+}
+
+/* animates to the content's natural height via grid rows 0fr <-> 1fr */
+.collapsible {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 250ms ease, opacity 200ms ease;
+}
+
+.collapsible.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.collapsible-inner {
+    min-height: 0; /* lets the grid row shrink to 0 */
+    overflow: hidden;
+    gap: 6px;
+    padding: 6px 2px 2px; /* top = spacing under name input; sides keep borders unclipped */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .collapsible {
+        transition: none;
+    }
 }
 
 input[type="text"],

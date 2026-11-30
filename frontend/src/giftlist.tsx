@@ -73,6 +73,22 @@ export function GiftList() {
         );
     };
 
+    const deleteItem = async (item: Item) => {
+        try {
+            await apiFetch(`/api/items/${item.id}/`, { method: "DELETE" });
+            // only remove locally once the server has confirmed the delete
+            setLists((prev) =>
+                prev.map((list) => ({
+                    ...list,
+                    items: list.items.filter((i) => i.id !== item.id),
+                })),
+            );
+            setError("");
+        } catch (err) {
+            setError((err as Error).message);
+        }
+    };
+
     if (loading) return <p>Loading...</p>;
 
     const myList = lists.find((l) => l.id === meId);
@@ -84,7 +100,7 @@ export function GiftList() {
 
             <h2>My wishlist</h2>
             <AddItemForm onAdd={addItem} />
-            {myList && <WishListView list={myList} canEdit/>}
+            {myList && <WishListView list={myList} onDelete={deleteItem} />}
 
             <h2>Everyone else</h2>
             {otherLists.length === 0 && <p className="muted">No one else is here yet.</p>}
@@ -136,17 +152,54 @@ function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
     return (
         <form className="flex-col add-item" onSubmit={addItemHandler}>
             <input id="name" type="text" value={name} onBlur={(e)=>{e.stopPropagation();}} onFocus={()=>setIsAddingItem(true)} onChange={(e) => setName(e.target.value)} placeholder="Add an item" />
-            {isAddingItem && <input id="url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Link (optional)" />}
-            {isAddingItem && <input id="price" type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price (optional)" />}
-            {isAddingItem && <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />}
- 
-            {error && <div className="error">{error}</div>}
+            {/* always mounted so it can animate; inert keeps hidden fields out of tab order */}
+            <div className={`collapsible ${isAddingItem ? "open" : ""}`} inert={!isAddingItem}>
+                <div className="collapsible-inner flex-col">
+                    <input id="url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Link (optional)" />
+                    <input id="price" type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price (optional)" />
+                    <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />
 
-            <div className="flex-row" style={{justifyContent: "space-between"}}>
-                {isAddingItem && <button type="submit" className="bttn-primary flex-center" style={{width: "fit-content"}}>Add item</button>}
-                {isAddingItem && <div className="bttn-secondary flex-center" style={{width: "fit-content"}} onClick={()=>{setIsAddingItem(false)}}>Hide</div>}
+                    <div className="flex-row" style={{justifyContent: "space-between"}}>
+                        <button type="submit" className="bttn-primary flex-center" style={{width: "fit-content"}}>Add item</button>
+                        <div className="bttn-secondary flex-center" style={{width: "fit-content"}} onClick={()=>{setIsAddingItem(false)}}>Hide</div>
+                    </div>
+        
+                    {error && <div className="error">{error}</div>}
+                </div>
             </div>
         </form>
+    );
+}
+
+type WishListItemProps = {
+    item: Item;
+    meId?: number | null;
+    onToggleClaim?: (item: Item) => void;
+    // only passed for the user's own list, which shows delete controls
+    onDelete?: (item: Item) => void;
+}
+
+function WishListItem({item, meId, onToggleClaim, onDelete}: WishListItemProps) {
+    const isOwn = onToggleClaim === undefined;
+
+    return (
+        <li className="item">
+            <div>
+                {item.url ? (
+                    <a href={item.url} target="_blank" rel="noreferrer">{item.name}</a>
+                ) : (
+                    item.name
+                )}
+                {item.price && <span className="muted"> ${item.price}</span>}
+                {item.description && <div className="muted">{item.description}</div>}
+            </div>
+
+            {!isOwn && (
+                <ClaimStatus item={item} meId={meId ?? null} onToggle={() => onToggleClaim?.(item)} />
+            )}
+
+            {onDelete && <button className="delete-item" onClick={() => onDelete(item)}>&#x2715;</button>}
+        </li>
     );
 }
 
@@ -155,12 +208,12 @@ type WishListViewProps = {
     // only passed for other users' lists, which show claim controls
     meId?: number | null;
     onToggleClaim?: (item: Item) => void;
-    canEdit?: boolean;
+    onDelete?: (item: Item) => void;
 };
 
-function WishListView({ list, meId, onToggleClaim, canEdit=false }: WishListViewProps) {
+function WishListView({ list, meId, onToggleClaim, onDelete }: WishListViewProps) {
     const isOwn = onToggleClaim === undefined;
-
+    
     return (
         <section className="flex-col">
             {!isOwn && <h3>{displayName(list)}</h3>}
@@ -168,21 +221,7 @@ function WishListView({ list, meId, onToggleClaim, canEdit=false }: WishListView
             {list.items.length === 0 && <p className="muted">No items.</p>}
             <ul>
                 {list.items.map((item) => (
-                    <li key={item.id} className="item">
-                        <div>
-                            {item.url ? (
-                                <a href={item.url} target="_blank" rel="noreferrer">{item.name}</a>
-                            ) : (
-                                item.name
-                            )}
-                            {item.price && <span className="muted"> ${item.price}</span>}
-                            {item.description && <div className="muted">{item.description}</div>}
-                        </div>
-
-                        {!isOwn && (
-                            <ClaimStatus item={item} meId={meId ?? null} onToggle={() => onToggleClaim(item)} />
-                        )}
-                    </li>
+                    <WishListItem key={item.id} item={item} meId={meId} onToggleClaim={onToggleClaim} onDelete={onDelete} />
                 ))}
             </ul>
         </section>
