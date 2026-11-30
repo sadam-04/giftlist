@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { apiFetch } from "./api";
 
@@ -67,6 +67,12 @@ export function GiftList() {
         }
     };
 
+    const addItem = (item: Item) => {
+        setLists((prev) =>
+            prev.map((list) => (list.id === meId ? { ...list, items: [...list.items, item] } : list)),
+        );
+    };
+
     if (loading) return <p>Loading...</p>;
 
     const myList = lists.find((l) => l.id === meId);
@@ -77,6 +83,7 @@ export function GiftList() {
             {error && <p className="error">{error}</p>}
 
             <h2>My wishlist</h2>
+            <AddItemForm onAdd={addItem} />
             {myList && <WishListView list={myList} />}
 
             <h2>Everyone else</h2>
@@ -88,11 +95,54 @@ export function GiftList() {
     );
 }
 
-async function addItemHandler() {
-    await apiFetch("/api/items/", {
-        method: "POST",
-        
-    });
+function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
+    const [name, setName] = useState("");
+    const [url, setUrl] = useState("");
+    const [price, setPrice] = useState("");
+    const [description, setDescription] = useState("");
+    const [error, setError] = useState("");
+
+    const addItemHandler = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (!name.trim()) {
+            setError("Name is required");
+            return;
+        }
+
+        try {
+            const created: Item = await apiFetch("/api/items/", {
+                method: "POST",
+                body: JSON.stringify({
+                    name: name.trim(),
+                    url,
+                    description,
+                    price: price === "" ? null : price,
+                }),
+            });
+            onAdd(created);
+            setName("");
+            setUrl("");
+            setPrice("");
+            setDescription("");
+            setError("");
+        } catch (err) {
+            setError((err as Error).message);
+        }
+    };
+
+    return (
+        <form className="flex-col add-item" onSubmit={addItemHandler}>
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Item name" />
+            <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Link (optional)" />
+            <input type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price (optional)" />
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />
+
+            {error && <div className="error">{error}</div>}
+
+            <button type="submit" className="bttn-primary" style={{width: "fit-content"}}>Add item</button>
+        </form>
+    );
 }
 
 type WishListViewProps = {
@@ -108,8 +158,6 @@ function WishListView({ list, meId, onToggleClaim }: WishListViewProps) {
     return (
         <section className="flex-col">
             {!isOwn && <h3>{displayName(list)}</h3>}
-
-            <div className="bttn-primary" style={{width: "fit-content"}} onClick={addItemHandler}>Add item</div>
 
             {list.items.length === 0 && <p className="muted">No items.</p>}
             <ul>

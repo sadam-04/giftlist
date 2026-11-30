@@ -86,3 +86,7 @@
 .error {
     color: #c00;
 }
+.add-item {
+    gap: 6px;
+    margin-bottom: 12px;
+}
