@@ -3,6 +3,11 @@
     flex-direction: row;
 }
 
+.flex-col {
+    display: flex;
+    flex-direction: column;
+}
+
 .flex-center {
     justify-content: center;
     align-items: center;
@@ -52,6 +57,7 @@
 }
 
 .wishlist {
+    /* display: flex; */
     border: 1px solid #ddd;
     border-radius: 6px;
     padding: 4px 16px;

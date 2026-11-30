@@ -11,7 +11,6 @@ import { GiftList } from './giftlist'
 function App() {
   useEffect(() => {
     apiFetch("/api/csrf/");
-    // apiFetch("/api/me/");
   }, []);
 
   return (

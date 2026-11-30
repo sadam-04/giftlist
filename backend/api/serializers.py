@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import GiftUser, Item, WishList
+from .models import GiftUser, Item
 
 
 class UserSummarySerializer(serializers.ModelSerializer):
@@ -10,8 +10,9 @@ class UserSummarySerializer(serializers.ModelSerializer):
 
 
 class ItemSerializer(serializers.ModelSerializer):
-    """Hides claim information from the owner of the wishlist."""
+    """Hides claim information from the item's owner."""
 
+    owner = UserSummarySerializer(read_only=True)
     is_claimed = serializers.SerializerMethodField()
     claimed_by = serializers.SerializerMethodField()
 
@@ -19,7 +20,7 @@ class ItemSerializer(serializers.ModelSerializer):
         model = Item
         fields = [
             "id",
-            "wishlist",
+            "owner",
             "name",
             "description",
             "url",
@@ -29,11 +30,11 @@ class ItemSerializer(serializers.ModelSerializer):
             "claimed_at",
             "created_at",
         ]
-        read_only_fields = ["wishlist", "claimed_at", "created_at"]
+        read_only_fields = ["claimed_at", "created_at"]
 
     def _viewer_is_owner(self, item):
         request = self.context.get("request")
-        return request is not None and item.wishlist.owner_id == request.user.id
+        return request is not None and item.owner_id == request.user.id
 
     def to_representation(self, item):
         data = super().to_representation(item)
@@ -52,11 +53,17 @@ class ItemSerializer(serializers.ModelSerializer):
         return UserSummarySerializer(item.claimed_by).data
 
 
-class WishListSerializer(serializers.ModelSerializer):
-    owner = UserSummarySerializer(read_only=True)
-    items = ItemSerializer(many=True, read_only=True)
+class WishListSerializer(UserSummarySerializer):
+    """A user together with their list of items."""
 
-    class Meta:
-        model = WishList
-        fields = ["id", "title", "owner", "items", "created_at", "updated_at"]
-        read_only_fields = ["created_at", "updated_at"]
+    items = serializers.SerializerMethodField()
+
+    class Meta(UserSummarySerializer.Meta):
+        fields = UserSummarySerializer.Meta.fields + ["items"]
+
+    def get_items(self, user):
+        # items are nested under their owner, so don't repeat the owner on each one
+        items = ItemSerializer(user.items.all(), many=True, context=self.context).data
+        for item in items:
+            item.pop("owner", None)
+        return items

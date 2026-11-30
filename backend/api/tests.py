@@ -1,6 +1,6 @@
 from rest_framework.test import APITestCase
 
-from .models import GiftUser, Item, WishList
+from .models import GiftUser, Item
 
 
 class GiftListApiTests(APITestCase):
@@ -8,35 +8,27 @@ class GiftListApiTests(APITestCase):
         self.alice = GiftUser.objects.create_user("alice", password="pw")
         self.bob = GiftUser.objects.create_user("bob", password="pw")
         self.carol = GiftUser.objects.create_user("carol", password="pw")
-
-        self.alice_list = WishList.objects.create(
-            owner=self.alice, title="Alice xmas"
-        )
-        self.item = Item.objects.create(wishlist=self.alice_list, name="Socks")
+        self.item = Item.objects.create(owner=self.alice, name="Socks")
 
     def test_requires_auth(self):
         self.assertEqual(self.client.get("/api/lists/").status_code, 403)
 
-    def test_create_list_and_item(self):
-        self.client.force_authenticate(self.bob)
-        r = self.client.post("/api/lists/", {"title": "Bob"})
-        self.assertEqual(r.status_code, 201, r.data)
-        self.assertEqual(r.data["owner"]["username"], "bob")
-
-        r = self.client.post(f"/api/lists/{r.data['id']}/items/", {"name": "Book"})
-        self.assertEqual(r.status_code, 201, r.data)
-
-    def test_cannot_add_items_to_others_list(self):
-        self.client.force_authenticate(self.bob)
-        r = self.client.post(f"/api/lists/{self.alice_list.id}/items/", {"name": "x"})
-        self.assertEqual(r.status_code, 403)
-
-    def test_everyone_sees_all_lists(self):
+    def test_every_user_has_one_list(self):
         self.client.force_authenticate(self.carol)
         r = self.client.get("/api/lists/")
-        self.assertEqual([l["title"] for l in r.data], ["Alice xmas"])
-        r = self.client.get("/api/lists/", {"owner": "me"})
-        self.assertEqual(r.data, [])
+        self.assertEqual([l["username"] for l in r.data], ["alice", "bob", "carol"])
+        self.assertEqual([i["name"] for i in r.data[0]["items"]], ["Socks"])
+        self.assertEqual(r.data[1]["items"], [])
+
+        r = self.client.get(f"/api/lists/{self.alice.id}/")
+        self.assertEqual(r.data["items"][0]["name"], "Socks")
+
+    def test_add_item_goes_on_my_list(self):
+        self.client.force_authenticate(self.bob)
+        r = self.client.post("/api/items/", {"name": "Book", "owner": self.alice.id})
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(r.data["owner"]["username"], "bob")
+        self.assertEqual(self.bob.items.count(), 1)
 
     def test_claim_flow_and_visibility(self):
         self.client.force_authenticate(self.bob)
@@ -44,16 +36,16 @@ class GiftListApiTests(APITestCase):
         self.assertEqual(r.status_code, 200, r.data)
         self.assertTrue(r.data["is_claimed"])
 
-        # carol sees the claim and cannot double-claim
+        # carol sees the claim and cannot double-claim or release it
         self.client.force_authenticate(self.carol)
-        r = self.client.get(f"/api/lists/{self.alice_list.id}/")
+        r = self.client.get(f"/api/lists/{self.alice.id}/")
         self.assertEqual(r.data["items"][0]["claimed_by"]["username"], "bob")
         self.assertEqual(self.client.post(f"/api/items/{self.item.id}/claim/").status_code, 409)
         self.assertEqual(self.client.delete(f"/api/items/{self.item.id}/claim/").status_code, 400)
 
         # alice (owner) does not see claim status anywhere
         self.client.force_authenticate(self.alice)
-        r = self.client.get(f"/api/lists/{self.alice_list.id}/")
+        r = self.client.get(f"/api/lists/{self.alice.id}/")
         item = r.data["items"][0]
         for key in ("is_claimed", "claimed_by", "claimed_at"):
             self.assertNotIn(key, item)
@@ -75,7 +67,7 @@ class GiftListApiTests(APITestCase):
         self.assertEqual(
             self.client.patch(f"/api/items/{self.item.id}/", {"name": "x"}).status_code, 403
         )
-        self.assertEqual(self.client.delete(f"/api/lists/{self.alice_list.id}/").status_code, 403)
+        self.assertEqual(self.client.delete(f"/api/items/{self.item.id}/").status_code, 403)
 
         self.client.force_authenticate(self.alice)
         r = self.client.patch(f"/api/items/{self.item.id}/", {"name": "Wool socks"})
@@ -87,8 +79,3 @@ class GiftListApiTests(APITestCase):
         self.client.patch(f"/api/items/{self.item.id}/", {"claimed_by": self.bob.id})
         self.item.refresh_from_db()
         self.assertIsNone(self.item.claimed_by)
-
-    def test_users(self):
-        self.client.force_authenticate(self.alice)
-        r = self.client.get("/api/users/")
-        self.assertEqual([u["username"] for u in r.data], ["alice", "bob", "carol"])

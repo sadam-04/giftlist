@@ -20,10 +20,8 @@ type Item = {
     claimed_by?: User | null;
 };
 
-type WishList = {
-    id: number;
-    title: string;
-    owner: User;
+// each user has exactly one list, so a list is just a user plus their items
+type WishList = User & {
     items: Item[];
 };
 
@@ -33,7 +31,7 @@ function displayName(user: User) {
 }
 
 export function GiftList() {
-    // this component renders the current user's lists, then everyone else's
+    // this component renders the current user's list, then everyone else's
     const navigate = useNavigate();
 
     const [meId, setMeId] = useState<number | null>(null);
@@ -71,26 +69,30 @@ export function GiftList() {
 
     if (loading) return <p>Loading...</p>;
 
-    const myLists = lists.filter((l) => l.owner.id === meId);
-    const otherLists = lists.filter((l) => l.owner.id !== meId);
+    const myList = lists.find((l) => l.id === meId);
+    const otherLists = lists.filter((l) => l.id !== meId);
 
     return (
         <div className="page">
             {error && <p className="error">{error}</p>}
 
-            <h2>My wishlists</h2>
-            {myLists.length === 0 && <p className="muted">You don't have any lists yet.</p>}
-            {myLists.map((list) => (
-                <WishListView key={list.id} list={list} />
-            ))}
+            <h2>My wishlist</h2>
+            {myList && <WishListView list={myList} />}
 
             <h2>Everyone else</h2>
-            {otherLists.length === 0 && <p className="muted">No one else has made a list yet.</p>}
+            {otherLists.length === 0 && <p className="muted">No one else is here yet.</p>}
             {otherLists.map((list) => (
                 <WishListView key={list.id} list={list} meId={meId} onToggleClaim={toggleClaim} />
             ))}
         </div>
     );
+}
+
+async function addItemHandler() {
+    await apiFetch("/api/items/", {
+        method: "POST",
+        
+    });
 }
 
 type WishListViewProps = {
@@ -104,11 +106,10 @@ function WishListView({ list, meId, onToggleClaim }: WishListViewProps) {
     const isOwn = onToggleClaim === undefined;
 
     return (
-        <section className="wishlist">
-            <h3>
-                {list.title}
-                {!isOwn && <span className="muted"> — {displayName(list.owner)}</span>}
-            </h3>
+        <section className="flex-col">
+            {!isOwn && <h3>{displayName(list)}</h3>}
+
+            <div className="bttn-primary" style={{width: "fit-content"}} onClick={addItemHandler}>Add item</div>
 
             {list.items.length === 0 && <p className="muted">No items.</p>}
             <ul>

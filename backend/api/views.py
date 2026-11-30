@@ -6,9 +6,9 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .models import GiftUser, Item, WishList
-from .permissions import IsListOwnerOrReadOnly
-from .serializers import ItemSerializer, UserSummarySerializer, WishListSerializer
+from .models import GiftUser, Item
+from .permissions import IsOwnerOrReadOnly
+from .serializers import ItemSerializer, WishListSerializer
 
 
 # ---------------------------------------------------------------- auth
@@ -52,91 +52,57 @@ def me_view(request):
     })
 
 
-# ---------------------------------------------------------------- helpers
-
-def all_wishlists():
-    """All users share a single group, so every list is visible to everyone."""
-    return WishList.objects.select_related("owner").prefetch_related("items__claimed_by")
-
-
-# ---------------------------------------------------------------- users
-
-class UserViewSet(viewsets.ReadOnlyModelViewSet):
-    """Everyone using the app."""
-
-    serializer_class = UserSummarySerializer
-    queryset = GiftUser.objects.filter(is_active=True).order_by("username")
-
-
 # ---------------------------------------------------------------- wishlists
 
-class WishListViewSet(viewsets.ModelViewSet):
+class WishListViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    GET    /api/lists/              all lists (?owner=<id|me>)
-    POST   /api/lists/              create a list {title}
-    GET    /api/lists/<id>/         one list with its items
-    PATCH  /api/lists/<id>/         rename (owner only)
-    DELETE /api/lists/<id>/         delete (owner only)
-    POST   /api/lists/<id>/items/   add an item (owner only)
+    Every user has exactly one list, so a list is identified by its owner's user id.
+
+    GET    /api/lists/              every user's list
+    GET    /api/lists/<user_id>/    one user's list
     """
 
     serializer_class = WishListSerializer
-    permission_classes = [IsAuthenticated, IsListOwnerOrReadOnly]
 
     def get_queryset(self):
-        qs = all_wishlists()
-        owner = self.request.query_params.get("owner")
-        if owner == "me":
-            qs = qs.filter(owner=self.request.user)
-        elif owner:
-            qs = qs.filter(owner_id=owner)
-        return qs
-
-    def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
-
-    @action(detail=True, methods=["post"])
-    def items(self, request, pk=None):
-        wishlist = self.get_object()
-        if wishlist.owner_id != request.user.id:
-            return Response(
-                {"detail": "You can only add items to your own lists."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        serializer = ItemSerializer(data=request.data, context={"request": request})
-        serializer.is_valid(raise_exception=True)
-        serializer.save(wishlist=wishlist)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return (
+            GiftUser.objects.filter(is_active=True)
+            .prefetch_related("items__claimed_by")
+            .order_by("username")
+        )
 
 
 # ---------------------------------------------------------------- items
 
 class ItemViewSet(
+    mixins.CreateModelMixin,
     mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
     """
+    POST   /api/items/              add an item to my list
     GET    /api/items/<id>/         one item
-    PATCH  /api/items/<id>/         edit (list owner only)
-    DELETE /api/items/<id>/         remove (list owner only)
+    PATCH  /api/items/<id>/         edit (owner only)
+    DELETE /api/items/<id>/         remove (owner only)
     POST   /api/items/<id>/claim/   claim an item on someone else's list
     DELETE /api/items/<id>/claim/   release your claim
     """
 
     serializer_class = ItemSerializer
-    permission_classes = [IsAuthenticated, IsListOwnerOrReadOnly]
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
+    queryset = Item.objects.select_related("owner", "claimed_by")
 
-    def get_queryset(self):
-        return Item.objects.select_related("wishlist", "claimed_by")
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
     @action(detail=True, methods=["post", "delete"], permission_classes=[IsAuthenticated])
     def claim(self, request, pk=None):
         item = self.get_object()
         user = request.user
 
-        if item.wishlist.owner_id == user.id:
+        if item.owner_id == user.id:
             return Response(
                 {"detail": "You cannot claim items on your own list."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -170,13 +136,7 @@ def my_claims_view(request):
     """Items the current user has claimed (their shopping list)."""
     items = (
         Item.objects.filter(claimed_by=request.user)
-        .select_related("wishlist__owner", "claimed_by")
-        .order_by("wishlist__owner__username", "created_at")
+        .select_related("owner", "claimed_by")
+        .order_by("owner__username", "created_at")
     )
-    data = []
-    for item in items:
-        row = ItemSerializer(item, context={"request": request}).data
-        row["wishlist_title"] = item.wishlist.title
-        row["owner"] = {"id": item.wishlist.owner_id, "username": item.wishlist.owner.username}
-        data.append(row)
-    return Response(data)
+    return Response(ItemSerializer(items, many=True, context={"request": request}).data)
