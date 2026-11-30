@@ -55,7 +55,7 @@ export function ResetPassword() {
 
                 <div className="flex-row flex-space-between">
                     <button type="submit" className="bttn-primary" disabled={saving}>{saving ? "Saving..." : "Change password"}</button>
-                    <div className="bttn-secondary">Cancel</div>
+                    <div className="bttn-secondary" onClick={()=>{navigate("/");}}>Cancel</div>
                 </div>
             </form>
         </div>

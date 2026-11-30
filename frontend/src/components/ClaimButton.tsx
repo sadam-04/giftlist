@@ -7,7 +7,7 @@ export function ClaimButton({ item, meId, onToggle }: { item: Item; meId: number
     }
     const claimedByMe = item.claimed_by?.id === meId;
     return <>
-        {claimedByMe && <button className="bttn-secondary flex-center" onClick={onToggle}>Claim</button>}
-        {!claimedByMe && <div className="flex-row flex-gap-0">You claimed this item.<div onClick={onToggle} className="bttn-tertiary">Unclaim</div></div>}
+        {claimedByMe && <div className="flex-row flex-gap-0">You claimed this item.<div onClick={onToggle} className="bttn-tertiary">Unclaim</div></div>}
+        {!claimedByMe && <button className="bttn-secondary flex-center" onClick={onToggle}>Claim</button>}
     </>
 }
