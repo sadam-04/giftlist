@@ -4,9 +4,9 @@ import { apiFetch, logout } from "./api";
 
 import { AddItemForm } from "./components/AddItemForm";
 import { WishListView } from "./components/WishList.tsx";
-import { ResetPassword } from "./ResetPasswordForm.tsx";
+// import { ResetPassword } from "./ResetPasswordForm.tsx";
 
-import type { User, Item, WishList } from "./types";
+import type { Item, WishList } from "./types";
 
 export function GiftList() {
     // this component renders the current user's list, then everyone else's
@@ -17,7 +17,7 @@ export function GiftList() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     // const [isResettingPassword, setIsResettingPassword] = useState(false);
-    const [notice, setNotice] = useState("");
+    // const [notice, setNotice] = useState("");
 
     useEffect(() => {
         Promise.all([apiFetch("/api/me/"), apiFetch("/api/lists/")])
@@ -93,7 +93,7 @@ export function GiftList() {
                 <div className="bttn-tertiary" onClick={() => { navigate("/password"); }}>Reset password</div>
             </div>
 
-            {notice && <p className="muted">{notice}</p>}
+            {/* {notice && <p className="muted">{notice}</p>} */}
         </div>
     );
 }

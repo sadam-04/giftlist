@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { apiFetch } from "./api";
 import { useNavigate } from "react-router";
 
@@ -27,7 +27,7 @@ export function ResetPassword() {
 
         setSaving(true);
         try {
-            const res = await apiFetch("/api/password/", {
+            await apiFetch("/api/password/", {
                 method: "POST",
                 body: JSON.stringify({ current_password: current, new_password: next }),
             });

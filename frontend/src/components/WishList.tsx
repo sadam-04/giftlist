@@ -1,4 +1,4 @@
-import type { User, Item, WishList } from "../types";
+import type { Item, WishList } from "../types";
 import { ClaimButton } from "./ClaimButton";
 import { displayName } from "../common";
 
