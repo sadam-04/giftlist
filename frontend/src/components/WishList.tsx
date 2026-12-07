@@ -53,7 +53,7 @@ export function WishListView({ list, meId, onToggleClaim, onDelete }: WishListVi
         <section className="flex-col">
             {!isOwn && <h3>{displayName(list)}</h3>}
 
-            {list.items.length === 0 && <p className="muted">No items.</p>}
+            {list.items.length === 0 && <p className="muted">No items added yet</p>}
             <ul>
                 {list.items.map((item) => (
                     <WishListItem key={item.id} item={item} meId={meId} onToggleClaim={onToggleClaim} onDelete={onDelete} />

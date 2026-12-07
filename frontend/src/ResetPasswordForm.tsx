@@ -31,9 +31,8 @@ export function ResetPassword() {
                 method: "POST",
                 body: JSON.stringify({ current_password: current, new_password: next }),
             });
-            // onDone("Password changed");
         } catch (err) {
-            setError((err as Error).message);
+            setError("Failed to reset password.");
             resetFailed = true;
         } finally {
             setSaving(false);

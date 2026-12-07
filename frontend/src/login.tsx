@@ -13,13 +13,18 @@ export function Login() {
     //     setWarning
     // };
 
-    const handleSubmit = async () => {
-        if (!(await login(user, pass))) {
-            setError("Login failed");
-            return;
-        }
+    let loginFailed: boolean = false;
 
-        navigate("/");
+    const handleSubmit = async () => {
+        try {
+            await login(user, pass);
+        } catch (err) {
+            setError("Login failed");
+        } finally {
+            if (!loginFailed) {
+                navigate("/");
+            }
+        }
     };
 
     return (<div className="page-thin flex-col flex-center flex-gap-0">
