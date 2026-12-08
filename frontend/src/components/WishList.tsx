@@ -22,7 +22,7 @@ function WishListItem({item, meId, onToggleClaim, onDelete}: WishListItemProps) 
                     item.name
                 )}
                 {item.price && <span className="muted"> ${item.price}</span>}
-                {item.description && <div className="muted">{item.description}</div>}
+                {item.description && <div className="muted item-description">{item.description}</div>}
             </div>
 
             {!isOwn && (
