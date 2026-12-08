@@ -1,17 +1,10 @@
-import { useEffect, useState } from "react";
 import "./ToggleSlider.css";
 
-export function ToggleSlider({ onChange }: { onChange: (value: boolean) => void }) {
-    const [isEnabled, setIsEnabled] = useState(true);
-
-    useEffect(()=>{
-        onChange(isEnabled);
-    }, [isEnabled]);
-
-    return (<>
+export function ToggleSlider({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+    return (
         <label className="switch">
-            <input type="checkbox" checked={isEnabled} onChange={(e)=>{setIsEnabled(e.target.checked)}}/>
+            <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
             <span className="slider"></span>
         </label>
-    </>);
+    );
 }

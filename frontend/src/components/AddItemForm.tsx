@@ -30,7 +30,7 @@ export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
                     url,
                     description,
                     price: price === "" ? null : price,
-                    isClaimable,
+                    is_claimable: isClaimable,
                 }),
             });
             onAdd(created);
@@ -56,7 +56,7 @@ export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
                         <div className="flex-row flex-center font-size-less-small left-margin-0">Allow others to claim this item?</div>
                         <div className="flex-row flex-gap-0 flex-center muted">
                             {isClaimable ? "yes" : "no"}
-                            <ToggleSlider onChange={(val: boolean)=>{setIsClaimable(val)}} />
+                            <ToggleSlider checked={isClaimable} onChange={setIsClaimable} />
                         </div>
                         {/* <input id="is_claimable" type="checkbox" checked={isClaimable} onChange={(e) => {setIsClaimable(e.target.checked)}} /> */}
                     </div>
