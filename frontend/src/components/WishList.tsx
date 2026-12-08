@@ -8,9 +8,10 @@ type WishListItemProps = {
     onToggleClaim?: (item: Item) => void;
     // only passed for the user's own list, which shows delete controls
     onDelete?: (item: Item) => void;
+    onEdit?: (item: Item) => void;
 }
 
-function WishListItem({item, meId, onToggleClaim, onDelete}: WishListItemProps) {
+function WishListItem({item, meId, onToggleClaim, onDelete, onEdit}: WishListItemProps) {
     const isOwn = onToggleClaim === undefined;
 
     return (
@@ -29,11 +30,21 @@ function WishListItem({item, meId, onToggleClaim, onDelete}: WishListItemProps) 
                 <ClaimButton item={item} meId={meId ?? null} onToggle={() => onToggleClaim?.(item)} />
             )}
 
-            {onDelete && <button className="delete-item" onClick={() => onDelete(item)}>
-                <svg className="delete-svg" style={{marginTop: "2px"}} viewBox="4 4 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17 17L7 7.00002M17 7L7.00001 17" stroke="black" strokeWidth="2" strokeLinecap="round"/>
-                </svg>
-            </button>}
+            {(onEdit || onDelete) && (
+                <div className="flex-row flex-gap-0">
+                    {onEdit && <button className="item-action" aria-label={`Edit ${item.name}`} onClick={() => onEdit(item)}>
+                        <svg className="item-action-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 20H8L18.5 9.5C19.3284 8.67157 19.3284 7.32843 18.5 6.5L17.5 5.5C16.6716 4.67157 15.3284 4.67157 14.5 5.5L4 16V20Z" stroke="black" strokeWidth="2" strokeLinejoin="round"/>
+                        <path d="M13 7L17 11" stroke="black" strokeWidth="2"/>
+                        </svg>
+                    </button>}
+                    {onDelete && <button className="item-action" aria-label={`Delete ${item.name}`} onClick={() => onDelete(item)}>
+                        <svg className="item-action-svg" style={{marginTop: "3px"}} viewBox="4 4 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M17 17L7 7.00002M17 7L7.00001 17" stroke="black" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                    </button>}
+                </div>
+            )}
         </li>
     );
 }
@@ -44,9 +55,10 @@ type WishListViewProps = {
     meId?: number | null;
     onToggleClaim?: (item: Item) => void;
     onDelete?: (item: Item) => void;
+    onEdit?: (item: Item) => void;
 };
 
-export function WishListView({ list, meId, onToggleClaim, onDelete }: WishListViewProps) {
+export function WishListView({ list, meId, onToggleClaim, onDelete, onEdit }: WishListViewProps) {
     const isOwn = onToggleClaim === undefined;
     
     return (
@@ -56,7 +68,7 @@ export function WishListView({ list, meId, onToggleClaim, onDelete }: WishListVi
             {list.items.length === 0 && <p className="muted">No items added yet</p>}
             <ul>
                 {list.items.map((item) => (
-                    <WishListItem key={item.id} item={item} meId={meId} onToggleClaim={onToggleClaim} onDelete={onDelete} />
+                    <WishListItem key={item.id} item={item} meId={meId} onToggleClaim={onToggleClaim} onDelete={onDelete} onEdit={onEdit} />
                 ))}
             </ul>
         </section>

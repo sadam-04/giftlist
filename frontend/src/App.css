@@ -123,11 +123,10 @@ ul {
 }
 
 /* shown on hover or keyboard focus; opacity (not display) keeps it focusable and stops the row shifting */
-.delete-item {
+.item-action {
     width: 25px;
     height: 25px;
     padding: 0;
-    color: #ff1111;
     background-color: white;
     border: none;
     /* border-radius: 20px; */
@@ -138,20 +137,21 @@ ul {
     align-items: center;
 }
 
-.delete-svg {
+.item-action-svg {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
 }
 
-.item:hover .delete-item,
-.item:has(:focus-visible) .delete-item {
+.item:hover .item-action,
+.item:has(:focus-visible) .item-action,
+.item-editing .item-action {
     opacity: 1;
 }
 
 /* touch screens have no hover, so always show it there */
 @media (hover: none) {
-    .delete-item {
+    .item-action {
         opacity: 1;
     }
 }

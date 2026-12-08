@@ -16,6 +16,7 @@ export function GiftList() {
     const [lists, setLists] = useState<WishList[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [editingItem, setEditingItem] = useState<Item | null>(null);
     // const [isResettingPassword, setIsResettingPassword] = useState(false);
     // const [notice, setNotice] = useState("");
 
@@ -53,6 +54,16 @@ export function GiftList() {
         );
     };
 
+    const saveItem = (updated: Item) => {
+        setLists((prev) =>
+            prev.map((list) => ({
+                ...list,
+                items: list.items.map((i) => (i.id === updated.id ? updated : i)),
+            })),
+        );
+        setEditingItem(null);
+    };
+
     const deleteItem = async (item: Item) => {
         try {
             await apiFetch(`/api/items/${item.id}/`, { method: "DELETE" });
@@ -63,6 +74,8 @@ export function GiftList() {
                     items: list.items.filter((i) => i.id !== item.id),
                 })),
             );
+            // don't leave the form editing an item that no longer exists
+            if (editingItem?.id === item.id) setEditingItem(null);
             setError("");
         } catch (err) {
             setError((err as Error).message);
@@ -79,10 +92,21 @@ export function GiftList() {
             {error && <p className="error">{error}</p>}
 
             <h2>My wishlist</h2>
-            <AddItemForm onAdd={addItem} />
+            <AddItemForm
+                onAdd={addItem}
+                editingItem={editingItem}
+                onSave={saveItem}
+                onCancelEdit={() => setEditingItem(null)}
+            />
 
             {/* omitting onToggleClaim hides the claim button for entire list */}
-            {myList && <WishListView list={myList} onDelete={deleteItem} />}
+            {myList && (
+                <WishListView
+                    list={myList}
+                    onDelete={deleteItem}
+                    onEdit={setEditingItem}
+                />
+            )}
 
             <h2>Everyone else</h2>
             {otherLists.length === 0 && <p className="muted">No one else is here yet.</p>}
