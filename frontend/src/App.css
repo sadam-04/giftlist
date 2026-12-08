@@ -144,10 +144,6 @@ ul {
     align-items: center;
 }
 
-.delete-item {
-    color: #ff1111;
-}
-
 .item-action-svg {
     width: 18px;
     height: 18px;
@@ -158,11 +154,6 @@ ul {
 .item:has(:focus-visible) .item-action,
 .item-editing .item-action {
     opacity: 1;
-}
-
-/* highlight the item currently loaded into the form */
-.item-editing {
-    background-color: #f0f7ff;
 }
 
 /* touch screens have no hover, so always show it there */
