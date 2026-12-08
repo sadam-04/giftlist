@@ -40,10 +40,6 @@
     font-size: 1em;
 }
 
-.bttn-primary:hover {
-    background-color: #0076D7;
-}
-
 .bttn-secondary {
     padding: 12px 20px;
     /* height: 15px; */
@@ -59,15 +55,29 @@
     font-size: 1em;
 }
 
-.bttn-secondary:hover {
-    border-color: #007ce0;
-    background-color: #007ce0;
-    color: white;
+@media (hover: hover) {
+    .bttn-primary:hover {
+        background-color: #0076D7;
+    }
+
+    .bttn-secondary:hover {
+        border-color: #007ce0;
+        background-color: #007ce0;
+        color: white;
+    }
+    
+    .bttn-tertiary:hover {
+        text-decoration: underline;
+        cursor: pointer;
+    }
 }
 
-.bttn-tertiary:hover {
-    text-decoration: underline;
-    cursor: pointer;
+
+@media (hover: none) {
+    .bttn-tertiary {
+        text-decoration: underline;
+        cursor: pointer;
+    }
 }
 
 .toggle-bttn {
