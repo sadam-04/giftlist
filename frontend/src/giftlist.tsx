@@ -105,7 +105,6 @@ export function GiftList() {
                     list={myList}
                     onDelete={deleteItem}
                     onEdit={setEditingItem}
-                    editingItemId={editingItem?.id ?? null}
                 />
             )}
 

@@ -122,13 +122,6 @@ ul {
     min-height: 45px;
 }
 
-.item-actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-
 /* shown on hover or keyboard focus; opacity (not display) keeps it focusable and stops the row shifting */
 .item-action {
     width: 25px;
