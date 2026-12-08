@@ -53,7 +53,7 @@ export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
                 <div className="collapsible-inner flex-col">
                     <div className="flex-row flex-space-between flex-gap-0">
                         {/* <div className="toggle-bttn" /> */}
-                        <div className="flex-row flex-center font-size-small">Allow others to claim this item?</div>
+                        <div className="flex-row flex-center font-size-less-small left-margin-0">Allow others to claim this item?</div>
                         <div className="flex-row flex-gap-0 flex-center muted">
                             {isClaimable ? "yes" : "no"}
                             <ToggleSlider onChange={(val: boolean)=>{setIsClaimable(val)}} />

@@ -25,6 +25,7 @@ class ItemSerializer(serializers.ModelSerializer):
             "description",
             "url",
             "price",
+            "is_claimable",
             "is_claimed",
             "claimed_by",
             "claimed_at",

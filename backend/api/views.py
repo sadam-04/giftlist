@@ -111,7 +111,7 @@ class ItemViewSet(
     """
     POST   /api/items/              add an item to my list
     GET    /api/items/<id>/         one item
-    PATCH  /api/items/<id>/         edit (owner only)
+    PATCH  /api/items/<id>/         edit (owner only) (TODO)
     DELETE /api/items/<id>/         remove (owner only)
     POST   /api/items/<id>/claim/   claim an item on someone else's list
     DELETE /api/items/<id>/claim/   release your claim

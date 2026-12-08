@@ -109,7 +109,7 @@ ul {
     gap: 12px;
     padding: 8px 0;
     border-top: 1px solid #eee;
-    height: 45px;
+    min-height: 45px;
 }
 
 /* shown on hover or keyboard focus; opacity (not display) keeps it focusable and stops the row shifting */
@@ -194,9 +194,16 @@ ul {
     }
 }
 
+.left-margin-0 {
+    margin-left: 5px;
+}
+
 .font-size-small {
     font-size: 0.83rem;
-    margin-left: 5px;
+}
+
+.font-size-less-small {
+    font-size: 0.9rem;
 }
 
 input[type="text"],
