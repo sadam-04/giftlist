@@ -135,6 +135,12 @@ class ItemViewSet(
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if not item.is_claimable:
+            return Response(
+                {"detail": "This item is not claimable."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if request.method == "POST":
             if item.claimed_by_id is not None and item.claimed_by_id != user.id:
                 return Response(

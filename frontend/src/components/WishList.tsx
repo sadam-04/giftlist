@@ -25,7 +25,7 @@ function WishListItem({item, meId, onToggleClaim, onDelete}: WishListItemProps) 
                 {item.description && <div className="muted">{item.description}</div>}
             </div>
 
-            {!isOwn && (
+            {(!isOwn && item.is_claimable) && (
                 <ClaimButton item={item} meId={meId ?? null} onToggle={() => onToggleClaim?.(item)} />
             )}
 

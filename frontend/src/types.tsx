@@ -12,6 +12,7 @@ export type Item = {
     url: string;
     price: string | null;
     // claim fields are omitted by the API on the viewer's own lists
+    is_claimable: boolean;
     is_claimed?: boolean;
     claimed_by?: User | null;
 };

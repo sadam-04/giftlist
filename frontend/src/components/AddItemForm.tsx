@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { apiFetch } from "../api";
+import { ToggleSlider } from "./ToggleSlider";
 import type { Item } from "../types"
 
 export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
@@ -7,11 +8,13 @@ export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
     const [url, setUrl] = useState("");
     const [price, setPrice] = useState("");
     const [description, setDescription] = useState("");
+    const [isClaimable, setIsClaimable] = useState(true);
+
     const [error, setError] = useState("");
 
     const [isAddingItem, setIsAddingItem] = useState(false);
 
-    const addItemHandler = async (e: React.FormEvent) => {
+    const addItemHandler = async (e: React.SubmitEvent) => {
         e.preventDefault();
 
         if (!name.trim()) {
@@ -27,6 +30,7 @@ export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
                     url,
                     description,
                     price: price === "" ? null : price,
+                    isClaimable,
                 }),
             });
             onAdd(created);
@@ -34,6 +38,8 @@ export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
             setUrl("");
             setPrice("");
             setDescription("");
+            setIsClaimable(true);
+
             setError("");
         } catch (err) {
             setError((err as Error).message);
@@ -43,9 +49,17 @@ export function AddItemForm({ onAdd }: { onAdd: (item: Item) => void }) {
     return (
         <form className="flex-col add-item" onSubmit={addItemHandler}>
             <input id="name" type="text" value={name} onBlur={(e)=>{e.stopPropagation();}} onFocus={()=>setIsAddingItem(true)} onChange={(e) => setName(e.target.value)} placeholder="Add an item" />
-            {/* always mounted so it can animate; inert keeps hidden fields out of tab order */}
             <div className={`collapsible ${isAddingItem ? "open" : ""}`} inert={!isAddingItem}>
                 <div className="collapsible-inner flex-col">
+                    <div className="flex-row flex-space-between flex-gap-0">
+                        {/* <div className="toggle-bttn" /> */}
+                        <div className="flex-row flex-center font-size-small">Allow others to claim this item?</div>
+                        <div className="flex-row flex-gap-0 flex-center muted">
+                            {isClaimable ? "yes" : "no"}
+                            <ToggleSlider onChange={(val: boolean)=>{setIsClaimable(val)}} />
+                        </div>
+                        {/* <input id="is_claimable" type="checkbox" checked={isClaimable} onChange={(e) => {setIsClaimable(e.target.checked)}} /> */}
+                    </div>
                     <input id="url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Link (optional)" />
                     <input id="price" type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price (optional)" />
                     <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />

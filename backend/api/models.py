@@ -19,6 +19,7 @@ class Item(models.Model):
     description = models.TextField(blank=True)
     url = models.URLField(blank=True, max_length=1000)
     price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    is_claimable = models.BooleanField(default=True)
     claimed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

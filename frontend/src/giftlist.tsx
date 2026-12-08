@@ -80,6 +80,8 @@ export function GiftList() {
 
             <h2>My wishlist</h2>
             <AddItemForm onAdd={addItem} />
+
+            {/* omitting onToggleClaim hides the claim button for entire list */}
             {myList && <WishListView list={myList} onDelete={deleteItem} />}
 
             <h2>Everyone else</h2>

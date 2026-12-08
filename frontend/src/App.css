@@ -13,6 +13,10 @@
     align-items: center;
 }
 
+.flex-left-justify {
+    justify-content: flex-start;
+}
+
 .flex-gap-0 {
     gap: 8px;
 }
@@ -66,6 +70,12 @@
     cursor: pointer;
 }
 
+.toggle-bttn {
+    width: 1.5em;
+    height: 1.5em;
+    border: 1px solid #ddd;
+}
+
 /* homepage */
 .page {
     max-width: 700px;
@@ -87,7 +97,7 @@
     margin-bottom: 16px;
 }
 
-.wishlist ul {
+ul {
     list-style: none;
     padding: 0;
 }
@@ -179,12 +189,17 @@
     }
 }
 
+.font-size-small {
+    font-size: 0.83rem;
+    margin-left: 5px;
+}
+
 input[type="text"],
 input[type="url"],
 input[type="password"],
 input[type="number"] {
     border: 1px solid #505050;
-    border-radius: 1.5em;
+    border-radius: 1.3em;
     padding: 8px 14px;
     width: 100%;
     box-sizing: border-box;
@@ -200,7 +215,7 @@ input[type="number"] {
 
 textarea {
     border: 1px solid #505050;
-    border-radius: 1.5em;
+    border-radius: 1.3em;
     padding: 8px 14px;
     height: 4em;
     min-height: 8em;
@@ -215,7 +230,9 @@ textarea {
     input[type="url"],
     input[type="password"],
     input[type="number"],
-    textarea {
+    textarea,
+    .font-size-small {
         font-size: 16px;
+        /* padding: 20px; */
     }
 }
