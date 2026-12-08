@@ -151,6 +151,11 @@ ul {
     font-size: 0.9em;
 }
 
+.item-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .error {
     color: #c00;
 }
